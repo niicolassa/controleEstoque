@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Estoque</title>
+</head>
+<body>
+<h1>Controle de Estoque</h1>
+
+<h2>Criar Produto</h2>
+<input id="nome" placeholder="Nome">
+<input id="quant" placeholder="Quantidade" type="number">
+<button onclick="criar()">Salvar</button>
+
+<h2>Produtos</h2>
+<table border="1" id="tabela">
+<thead><tr><th>ID</th><th>Nome</th><th>Qtd</th><th>Ações</th></tr></thead>
+<tbody></tbody>
+</table>
+
+<script>
+async function listar(){
+    let r = await fetch("/produtos");
+    let dados = await r.json();
+    let corpo = document.querySelector("tbody");
+    corpo.innerHTML = "";
+    dados.forEach(p=>{
+        corpo.innerHTML += `
+            <tr>
+                <td>${p.id}</td>
+                <td><input value="${p.nome}" id="n${p.id}"></td>
+                <td><input value="${p.quantidade}" id="q${p.id}" type="number"></td>
+                <td>
+                    <button onclick="att(${p.id})">Atualizar</button>
+                    <button onclick="del(${p.id})">Excluir</button>
+                </td>
+            </tr>`;
+    });
+}
+
+async function criar(){
+    let nome = document.getElementById("nome").value;
+    let quant = parseInt(document.getElementById("quant").value);
+    await fetch("/produtos",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({nome:nome, quantidade:quant})
+    });
+    listar();
+}
+
+async function att(id){
+    let nome = document.getElementById("n"+id).value;
+    let quant = parseInt(document.getElementById("q"+id).value);
+    await fetch("/produtos/"+id,{
+        method:"PUT",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({nome:nome, quantidade:quant})
+    });
+    listar();
+}
+
+async function del(id){
+    await fetch("/produtos/"+id, {method:"DELETE"});
+    listar();
+}
+
+listar();
+</script>
+
+</body>
+</html>
